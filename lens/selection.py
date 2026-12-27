@@ -1,4 +1,4 @@
-"""LENS-Select: the simplest candidate within one paired standard error of the best."""
+"""One-rule ablation: the simplest candidate within one paired standard error of the best."""
 import numpy as np
 
 from .metrics import qwk

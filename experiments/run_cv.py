@@ -20,7 +20,7 @@ from lens.protocol import draw_budget, outer_folds
 from lens.safe import guard
 from lens.stats import paired_bootstrap, summarise
 
-VARIANTS = ["source", "threshold", "anchored78", "select", "ensemble", "safe"]
+VARIANTS = ["source", "threshold", "anchored78", "one_rule", "no_guard", "lens"]
 
 
 def load(path):
@@ -71,12 +71,12 @@ def main():
                     pred[v][r, va] = grades[v]
                 outcomes.append(diagnosis["outcome"])
         assert all((m >= 0).all() for m in pred.values())
-        assert np.array_equal(pred["safe"], guard(pred["ensemble"], pred["threshold"], a.classes))
+        assert np.array_equal(pred["lens"], guard(pred["no_guard"], pred["threshold"], a.classes))
         result = dict(budget=text, n=len(d["y"]),
                       outcomes={o: outcomes.count(o) for o in sorted(set(outcomes))},
                       metrics={v: summarise(d["y"], m) for v, m in pred.items()},
                       versus_threshold={v: paired_bootstrap(d["y"], pred[v], pred["threshold"], d["groups"])
-                                        for v in ("select", "ensemble", "safe")})
+                                        for v in ("one_rule", "no_guard", "lens")})
         stem = f"{Path(a.data).stem}_{a.grader}_{text}"
         (out / f"{stem}.json").write_text(json.dumps(result, indent=2) + "\n")
         np.savez_compressed(out / f"{stem}_predictions.npz", ids=d["ids"], y=d["y"], **pred)

@@ -21,7 +21,7 @@ def test_lesion_evidence_helps(fitted):
     score, lesions, y = synthetic(600, seed=1)
     p = fitted.predict(score, lesions)
     assert fitted.diagnosis["outcome"] == "definition shift"
-    assert qwk(y, p["ensemble"]) > qwk(y, p["threshold"]) + 0.05
+    assert qwk(y, p["no_guard"]) > qwk(y, p["threshold"]) + 0.05
 
 
 def test_probabilities_sum_to_one(fitted):
@@ -32,7 +32,14 @@ def test_probabilities_sum_to_one(fitted):
 def test_few_labels_return_threshold_refitting():
     score, lesions, y = synthetic(40, seed=3)
     p = LENS(classes=5).fit(score, lesions, y).predict(score, lesions)
-    assert np.array_equal(p["ensemble"], p["threshold"]) and np.array_equal(p["safe"], p["threshold"])
+    assert np.array_equal(p["no_guard"], p["threshold"]) and np.array_equal(p["lens"], p["threshold"])
+
+
+def test_dependence_test_does_not_change_the_grades(monkeypatch):
+    data, new = synthetic(80, seed=0), synthetic(200, seed=4)[:2]
+    first = LENS(classes=5).fit(*data).predict(*new)["lens"]
+    monkeypatch.setattr("lens.adapter.permutation_test", lambda *a, **k: 1.0)
+    assert np.array_equal(first, LENS(classes=5).fit(*data).predict(*new)["lens"])
 
 
 def test_guard_bounds():

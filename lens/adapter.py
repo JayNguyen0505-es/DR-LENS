@@ -3,7 +3,7 @@ import numpy as np
 
 from . import candidates as C
 from . import features
-from .config import (BLEND_P, BLEND_WEIGHTS, INNER_FOLDS, LABEL_FLOOR, MIN_GRADE_CHANGE, SHIFT_P,
+from .config import (BLEND_WEIGHTS, INNER_FOLDS, LABEL_FLOOR, MIN_GRADE_CHANGE, SHIFT_P,
                      SOURCE_CUTS, THRESHOLD_MOVE)
 from .dependence import permutation_test
 from .metrics import decode, qwk, soft_probabilities
@@ -22,8 +22,9 @@ class LENS:
     source_cuts : cut-points of the frozen grader on its source labels.
     seed : root seed of the permutation test.
 
-    After `fit`, `predict` returns the grades of threshold refitting and of the three variants.
-    `diagnosis` holds the outcome of the lesion-dependence test.
+    Use it from 80 labelled images; with fewer, `predict` returns threshold refitting.
+    After `fit`, `predict` returns the grades of LENS (`lens`), of threshold refitting and of the ablations.
+    `diagnosis` holds the outcome of the lesion-dependence test, which does not affect the grades.
     """
 
     def __init__(self, classes=5, source_cuts=SOURCE_CUTS["convnextv2"], seed=42):
@@ -75,7 +76,7 @@ class LENS:
             spec = specs[members[k]]
             self.heads[name] = (spec, outer(spec))
 
-        # LENS-Select.
+        # Ablation `one_rule`: a single candidate chosen by inner cross-validation.
         spec = specs[one_standard_error(y, oof, groups, charges)]
         self.selected = (spec, None if spec == C.THRESHOLD else outer(spec))
 
@@ -97,9 +98,9 @@ class LENS:
         self.diagnosis = dict(outcome=outcome, p_value=p_value, grade_change=change, useful=useful, head=spec,
                               lesion_mass=dict(zip(features.LESIONS, C.lesion_mass(h, spec).tolist())))
 
-        # LENS-Ensemble.
+        # LENS: mean of the four heads, blended with the score.
         self.weight, self.blend_cuts = 0.0, self.cuts
-        if n >= LABEL_FLOOR and p_value < BLEND_P:
+        if n >= LABEL_FLOOR:
             blended = np.empty((len(BLEND_WEIGHTS), n), dtype="int8")
             blended[0] = oof[0]
             for (tr, va), models in zip(folds, fold_models):
@@ -128,15 +129,15 @@ class LENS:
         x = features.split(lesions)
         threshold = decode(s, self.cuts)
         spec, h = self.selected
-        ensemble = decode(self._blend(s, x), self.blend_cuts)
+        blended = decode(self._blend(s, x), self.blend_cuts)
         out = dict(source=decode(s, self.anchor), threshold=threshold)
         for name, (sp, model) in self.heads.items():
             out[name] = C.predict(s, x, model, sp)
-        out["select"] = threshold if h is None else C.predict(s, x, h, spec)
-        out["ensemble"] = ensemble
-        out["safe"] = guard(ensemble, threshold, self.classes)
+        out["one_rule"] = threshold if h is None else C.predict(s, x, h, spec)
+        out["no_guard"] = blended
+        out["lens"] = guard(blended, threshold, self.classes)
         return out
 
     def predict_proba(self, score, lesions):
-        """Soft class probabilities of LENS-Ensemble around its decoded cut-points."""
+        """Soft class probabilities of the blended score around its decoded cut-points."""
         return soft_probabilities(self._blend(np.asarray(score, float), features.split(lesions)), self.blend_cuts)

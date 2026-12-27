@@ -23,12 +23,11 @@ SHIFT_P = 0.05
 MIN_GRADE_CHANGE = 0.05
 THRESHOLD_MOVE = 0.15
 
-# LENS-Ensemble gates and blend.
+# Label minimum and blend.
 LABEL_FLOOR = 80
-BLEND_P = 0.20
 BLEND_WEIGHTS = [0.0, 0.5, 1.0]
 
-# LENS-Safe.
+# Guard.
 FIRST_PROTECTED_GRADE = 3
 
 # Evaluation protocol.

@@ -21,7 +21,7 @@ def main():
     score, lesions, y = synthetic(1000, seed=1)
     print("Lesion-dependence test:", model.diagnosis["outcome"], f"(p = {model.diagnosis['p_value']:.3f})")
     for name, grade in model.predict(score, lesions).items():
-        if name in ("source", "threshold", "select", "ensemble", "safe"):
+        if name in ("source", "threshold", "one_rule", "no_guard", "lens"):
             print(f"{name:<10} QWK {qwk(y, grade):.3f}")
 
 

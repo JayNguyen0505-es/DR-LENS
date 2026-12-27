@@ -1,4 +1,4 @@
-"""LENS-Safe: bound every correction by the threshold-refitting grade."""
+"""The guard of LENS: bound every correction by the threshold-refitting grade."""
 import numpy as np
 
 from .config import FIRST_PROTECTED_GRADE
