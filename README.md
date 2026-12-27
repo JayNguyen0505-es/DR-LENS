@@ -87,8 +87,6 @@ Fundus photograph
 | ICDR (IDRiD) | **0.825** | 0.817 | -0.008 [-0.025, +0.008] |
 | Canadian (MAPLES-DR) | 0.734 | **0.808** | +0.074 [+0.017, +0.142] |
 
-On the held-out MESSIDOR rule, LENS with 80 labels also lowers under-grading of the top grade from 16.34% to 12.09%, while over-call rises from 4.45% to 5.75%.
-
 ---
 
 ## Repository Structure
