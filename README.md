@@ -71,6 +71,15 @@ Fundus photograph
 | MESSIDOR count rule (held out) | all | 0.9006 | **0.9121** | 0.9108 | +0.0102 [+0.0026, +0.0182] |
 | ICDR (Messidor-2) | all | 0.873 | **0.889** | 0.888 | +0.015 [+0.008, +0.023] |
 
+**With the two-network score** (all labels; added after the main study, see the supplement for both label budgets)
+
+| Target protocol | Threshold refitting | LENS-Ensemble | LENS-Safe | LENS-Safe gain [95% CI] |
+| :--- | :---: | :---: | :---: | :---: |
+| ICDR (Messidor-2) | 0.882 | 0.898 | **0.899** | +0.017 [+0.010, +0.026] |
+| ICDR (DDR) | 0.886 | **0.890** | **0.890** | +0.004 [+0.001, +0.007] |
+| ICDR (IDRiD) | **0.825** | 0.820 | 0.820 | -0.005 [-0.018, +0.007] |
+| Canadian (MAPLES-DR) | 0.734 | **0.831** | 0.808 | +0.074 [+0.017, +0.142] |
+
 On the held-out MESSIDOR rule, LENS-Safe with 80 labels also lowers under-grading of the top grade from 16.34% to 12.36%.
 
 ---
