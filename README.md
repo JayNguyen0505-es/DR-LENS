@@ -167,7 +167,7 @@ New networks need their own source cut-points: run `python -m grader.calibrate` 
 python -m experiments.make_target --grades grades.csv --scores convnextv2.csv --lesions lesions.npz --output target.npz
 python -m experiments.run_cv --data target.npz --classes 5 --budgets 80 full --workers 8
 ```
-Pass both score files to `--scores` and add `--grader ensemble` to adapt the two-network score.
+Pass both score files to `--scores` and add `--grader ensemble` to adapt the two-network score. `--folds` selects the fold scheme of the paper: `stratified` for MAPLES-DR (default), `random` for Messidor-2, DDR and IDRiD, `balanced` for the MESSIDOR count rule (with `--classes 4`), and `relabelled` for the controlled relabelling.
 
 ### 6. Other analyses
 ```bash

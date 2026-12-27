@@ -50,8 +50,11 @@ def test_folds_and_budgets_respect_groups():
     rng = np.random.default_rng(0)
     groups = np.repeat(np.arange(100), 2)
     y = rng.integers(0, 5, 200)
-    for train, valid in outer_folds(y, groups, repeats=1)[0]:
-        assert not set(groups[train]) & set(groups[valid])
+    for scheme in ("stratified", "relabelled", "random", "balanced"):
+        folds = outer_folds(y, groups, scheme, repeats=1)[0]
+        assert np.array_equal(np.sort(np.concatenate([v for _, v in folds])), np.arange(200))
+        assert all(not set(groups[t]) & set(groups[v]) for t, v in folds)
+    for train, _ in folds:
         chosen = draw_budget(train, groups, 80, 0, 0)
         assert len(chosen) == 80 and set(chosen) <= set(train)
         assert np.all(np.bincount(groups[chosen])[np.unique(groups[chosen])] == 2)

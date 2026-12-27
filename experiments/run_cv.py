@@ -47,12 +47,14 @@ def main():
     p.add_argument("--classes", type=int, default=5)
     p.add_argument("--grader", choices=sorted(SOURCE_CUTS), default="convnextv2")
     p.add_argument("--budgets", nargs="+", default=["80", "full"])
+    p.add_argument("--folds", choices=["stratified", "relabelled", "random", "balanced"], default="stratified",
+                   help="fold scheme, see lens.protocol.outer_folds")
     p.add_argument("--repeats", type=int, default=REPEATS)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--output", default="results")
     a = p.parse_args()
     d = load(a.data)
-    folds = outer_folds(d["y"], d["groups"], a.repeats)
+    folds = outer_folds(d["y"], d["groups"], a.folds, a.repeats)
     out = Path(a.output)
     out.mkdir(parents=True, exist_ok=True)
     for text in a.budgets:
