@@ -71,7 +71,7 @@ Fundus photograph
 | MESSIDOR count rule (held out) | all | 0.9006 | **0.9121** | 0.9108 | +0.0102 [+0.0026, +0.0182] |
 | ICDR (Messidor-2) | all | 0.873 | **0.889** | 0.888 | +0.015 [+0.008, +0.023] |
 
-**With the two-network score** (all labels; added after the main study, see the supplement for both label budgets)
+**With the two-network score** (development targets, all labels)
 
 | Target protocol | Threshold refitting | LENS-Ensemble | LENS-Safe | LENS-Safe gain [95% CI] |
 | :--- | :---: | :---: | :---: | :---: |
@@ -222,4 +222,4 @@ The CORN head adapts code from [coral-pytorch](https://github.com/Raschka-resear
 
 ## License
 
-A licence will be added once all authors have agreed on it. Until then, please contact the authors before reusing the code. Adapted third-party code keeps its own licence, and the dataset terms are unaffected.
+The code is released under the [MIT License](LICENSE). Adapted third-party code keeps its own licence, and the datasets keep the terms of their providers.
